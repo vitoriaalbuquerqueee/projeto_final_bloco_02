@@ -1,71 +1,92 @@
 package com.generation.farmacia.model;
 
-import java.util.List;
-
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-import jakarta.persistence.CascadeType;
+
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
-import jakarta.persistence.OneToMany;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
+import java.math.BigDecimal;
 
 @Entity
-
-@Table(name= "tb_Produto")
-
-
+@Table(name = "tb_produtos")
 public class Produto {
 
-	@Id 
-	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	private Long id;
-	
-	@NotBlank(message = "O atributo tipo é obrigatório!")
-	@Size(min = 3, max = 100, message = "O atributo tipo deve conter no mínimo 3 e no máximo 100 caracteres")
-	private String tipo;
-	private String descricao;
-	
-	//Relacionamento preparado para o relacionamento com a tabela categoria
-	
-	@OneToMany(mappedBy = "produto", cascade = CascadeType.ALL)
-	@JsonIgnoreProperties("produto")
-	private List<Produto> produto;
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
 
-	
-	public Long getId() {
-        return id;
+    @NotBlank(message = "O atributo nome é Obrigatório!")
+    @Size(min = 5, max = 100, message = "O atributo nome deve conter no mínimo 05 e no máximo 100 caracteres")
+    private String nome;
+
+    @NotBlank(message = "O atributo descrição é Obrigatório!")
+    @Size(min = 10, max = 1000, message = "O atributo descrição deve conter no mínimo 10 e no máximo 1000 caracteres")
+    private String descricao;
+
+    @NotNull(message = "O atributo preço é Obrigatório!")
+    @Positive(message = "O preço deve ser maior do que zero!")
+    private BigDecimal preco;
+
+    private String foto;
+
+    @ManyToOne
+    @JsonIgnoreProperties("produto")
+    private Categoria categoria;
+
+    // Getters e Setters
+
+    public Long getId() {
+        return this.id;
     }
 
     public void setId(Long id) {
         this.id = id;
     }
 
-    public String getTipo() {
-        return tipo;
+    public String getNome() {
+        return this.nome;
     }
 
-    public void setType(String tipo) {
-        this.tipo = tipo;
-    }
-	public String getDescricao() {
-		return descricao;
-	}
-
-	public void setDescricao(String descricao) {
-		this.descricao = descricao;
-	}
-	public List<Produto> getProduto() {
-        return produto;
+    public void setNome(String nome) {
+        this.nome = nome;
     }
 
-    public void setProduto(List<Produto> produto) {
-        this.produto = produto;
+    public String getDescricao() {
+        return this.descricao;
     }
-	
-	
-	
+
+    public void setDescricao(String descricao) {
+        this.descricao = descricao;
+    }
+
+    public BigDecimal getPreco() {
+        return this.preco;
+    }
+
+    public void setPreco(BigDecimal preco) {
+        this.preco = preco;
+    }
+
+    public String getFoto() {
+        return this.foto;
+    }
+
+    public void setFoto(String foto) {
+        this.foto = foto;
+    }
+
+    public Categoria getCategoria() {
+        return this.categoria;
+    }
+
+    public void setCategoria(Categoria categoria) {
+        this.categoria = categoria;
+    }
 }
