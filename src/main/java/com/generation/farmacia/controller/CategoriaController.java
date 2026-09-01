@@ -13,7 +13,6 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -33,13 +32,13 @@ public class CategoriaController {
         this.categoriaRepository = categoriaRepository;
     }
 
-    // 1. Listar todos
+    // 1. Listar todas as categorias
     @GetMapping
     public ResponseEntity<List<Categoria>> getAll() {
         return ResponseEntity.ok(categoriaRepository.findAll());
     }
 
-    // 2. Buscar por ID
+    // 2. Buscar categoria por ID
     @GetMapping("/{id}")
     public ResponseEntity<Categoria> getById(@PathVariable Long id) {
         return categoriaRepository.findById(id)
@@ -47,22 +46,25 @@ public class CategoriaController {
                 .orElse(ResponseEntity.status(HttpStatus.NOT_FOUND).build());
     }
 
-    // 3. Buscar por atributo especifico (tipo)
+    // 3. Buscar categoria por tipo
     @GetMapping("/tipo/{tipo}")
-    public ResponseEntity<Object> getByTipo(@PathVariable String tipo) {
-        return ResponseEntity.ok(categoriaRepository.findAllByTipoContainingIgnoreCase(tipo));
+    public ResponseEntity<List<Categoria>> getByTipo(@PathVariable String tipo) {
+        return ResponseEntity.ok(
+                categoriaRepository.findAllByTipoContainingIgnoreCase(tipo)
+        );
     }
 
-    // 4. Cadastrar
+    // 4. Cadastrar categoria
     @PostMapping
     public ResponseEntity<Categoria> post(@Valid @RequestBody Categoria categoria) {
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(categoriaRepository.save(categoria));
     }
 
-    // 5. Atualizar
+    // 5. Atualizar categoria
     @PutMapping
     public ResponseEntity<Categoria> put(@Valid @RequestBody Categoria categoria) {
+
         if (categoria.getId() == null) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).build();
         }
@@ -73,10 +75,10 @@ public class CategoriaController {
                 .orElse(ResponseEntity.status(HttpStatus.NOT_FOUND).build());
     }
 
-    // 6. Deletar
-    @ResponseStatus(HttpStatus.NO_CONTENT)
+    // 6. Deletar categoria
     @DeleteMapping("/{id}")
-    public void delete(@PathVariable Long id) {
+    public ResponseEntity<Void> delete(@PathVariable Long id) {
+
         Optional<Categoria> categoria = categoriaRepository.findById(id);
 
         if (categoria.isEmpty()) {
@@ -84,5 +86,7 @@ public class CategoriaController {
         }
 
         categoriaRepository.deleteById(id);
+
+        return ResponseEntity.noContent().build();
     }
 }
